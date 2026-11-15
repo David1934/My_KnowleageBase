@@ -1,0 +1,2 @@
+// Windows 可执行文件图标（由 resources/icons/app.ico 提供）
+IDI_ICON1 ICON "../icons/app.ico"
