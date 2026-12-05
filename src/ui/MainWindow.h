@@ -77,6 +77,7 @@ private:
 
     EditorTab *createTabForFile(const QString &filePath);
     void openNoteFile(const QString &filePath);
+    void updateToolBarIcons();
 
     EditorTab *currentTab() const;
     EditorTab *findTabByPath(const QString &filePath) const;

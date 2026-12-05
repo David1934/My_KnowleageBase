@@ -11,6 +11,7 @@
 #include "ui/MarkdownPreview.h"
 #include "ui/OutlineDock.h"
 #include "ui/SearchDock.h"
+#include "ui/ToolBarIcons.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -29,6 +30,7 @@
 #include <QMessageBox>
 #include <QStatusBar>
 #include <QStyle>
+#include <QSize>
 #include <QTabWidget>
 #include <QTextCursor>
 #include <QTextDocument>
@@ -453,12 +455,15 @@ void MainWindow::createToolBar()
     m_toolBar = addToolBar(tr("主工具栏"));
     m_toolBar->setObjectName(QStringLiteral("MainToolBar"));
     m_toolBar->setMovable(false);
+    m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    m_toolBar->setIconSize(QSize(20, 20));
     m_toolBar->addAction(m_newNoteAction);
     m_toolBar->addAction(m_saveAction);
     m_toolBar->addSeparator();
     m_toolBar->addAction(m_toggleSourceAction);
     m_toolBar->addAction(m_togglePreviewAction);
     m_toolBar->addAction(m_toggleSearchAction);
+    updateToolBarIcons();
 
     // 工具栏显隐：使用 QToolBar 自带的 toggleViewAction，勾选状态与可见性自动同步，
     // 可见性由 saveState()/restoreState() 随窗口状态一起持久化。
@@ -468,6 +473,19 @@ void MainWindow::createToolBar()
         m_viewMenu->addSeparator();
         m_viewMenu->addAction(m_toggleToolBarAction);
     }
+}
+
+void MainWindow::updateToolBarIcons()
+{
+    const QPalette palette = QApplication::palette();
+    const QColor normal = palette.color(QPalette::ButtonText);
+    const QColor accent = palette.color(QPalette::Highlight);
+
+    m_newNoteAction->setIcon(ToolBarIcons::newNote(normal, accent));
+    m_saveAction->setIcon(ToolBarIcons::save(normal, accent));
+    m_toggleSourceAction->setIcon(ToolBarIcons::toggleSource(normal, accent));
+    m_togglePreviewAction->setIcon(ToolBarIcons::togglePreview(normal, accent));
+    m_toggleSearchAction->setIcon(ToolBarIcons::search(normal, accent));
 }
 
 void MainWindow::createStatusBar()
@@ -1109,6 +1127,7 @@ void MainWindow::applyTheme(bool dark)
     }
 
     qApp->setPalette(palette);
+    updateToolBarIcons();
 
     for (int i = 0; i < m_tabs->count(); ++i) {
         if (auto *tab = qobject_cast<EditorTab *>(m_tabs->widget(i))) {

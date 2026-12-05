@@ -49,6 +49,8 @@ set(APP_SOURCES
     src/ui/OutlineDock.cpp
     src/ui/SearchDock.h
     src/ui/SearchDock.cpp
+    src/ui/ToolBarIcons.h
+    src/ui/ToolBarIcons.cpp
 
     resources/mkb.qrc
 )

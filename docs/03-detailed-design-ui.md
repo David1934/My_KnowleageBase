@@ -15,7 +15,8 @@ src/ui/
 ├── MarkdownPreview.h / MarkdownPreview.cpp
 ├── WebPreview.h / WebPreview.cpp（可选，需 QtWebEngine）
 ├── OutlineDock.h / OutlineDock.cpp
-└── SearchDock.h / SearchDock.cpp
+├── SearchDock.h / SearchDock.cpp
+└── ToolBarIcons.h / ToolBarIcons.cpp（工具栏自绘图标）
 ```
 
 ---
@@ -117,6 +118,8 @@ MainWindow (QMainWindow)
 | 放大/缩小/重置 | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | 调整编辑器字号 8–32 pt |
 | 关于 | 无 | 显示版本与 Qt 版本 |
 | 语言 | 无 | 视图 → 语言，切换后立即刷新界面 |
+
+主工具栏为纯图标显示（`Qt::ToolButtonIconOnly`，图标 20×20）：新建笔记、保存、分隔线、显示源码、显示预览、搜索。图标由 `ToolBarIcons` 在运行期用 `QPainter` 在 24×24 网格上绘制（多尺寸 + DPR，不依赖 QtSvg 或图片资源），颜色取自调色板（常态 `ButtonText`、勾选态 `Highlight`），主题切换后自动重绘；动作文本仍用于菜单与悬停提示。
 
 ### 3.3 打开知识库流程
 

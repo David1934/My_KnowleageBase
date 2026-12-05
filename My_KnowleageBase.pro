@@ -71,7 +71,8 @@ HEADERS += \
     src/ui/MarkdownHighlighter.h \
     src/ui/MarkdownPreview.h \
     src/ui/OutlineDock.h \
-    src/ui/SearchDock.h
+    src/ui/SearchDock.h \
+    src/ui/ToolBarIcons.h
 
 #-------------------------------------------------
 # 源文件
@@ -93,7 +94,8 @@ SOURCES += \
     src/ui/MarkdownHighlighter.cpp \
     src/ui/MarkdownPreview.cpp \
     src/ui/OutlineDock.cpp \
-    src/ui/SearchDock.cpp
+    src/ui/SearchDock.cpp \
+    src/ui/ToolBarIcons.cpp
 
 # 应用图标：窗口图标（多尺寸 PNG）与 Windows 可执行文件图标
 RESOURCES += resources/mkb.qrc
