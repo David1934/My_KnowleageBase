@@ -38,6 +38,7 @@ private slots:
     void openKnowledgeBase();
     void closeKnowledgeBase();
     void openNote(const QString &filePath);
+    void openNoteFromDialog();
     void saveCurrentTab();
     void saveAllTabs();
     void exportCurrentNoteToPdf();
@@ -74,6 +75,9 @@ private:
     void updateTabTitle(EditorTab *tab);
     void closeTabsUnderPath(const QString &path);
 
+    EditorTab *createTabForFile(const QString &filePath);
+    void openNoteFile(const QString &filePath);
+
     EditorTab *currentTab() const;
     EditorTab *findTabByPath(const QString &filePath) const;
     bool maybeSaveAll();
@@ -89,6 +93,7 @@ private:
     QTimer *m_outlineTimer;
 
     QAction *m_openKbAction;
+    QAction *m_openNoteAction = nullptr;
     QAction *m_closeKbAction;
     QAction *m_newNoteAction;
     QAction *m_newFolderAction;

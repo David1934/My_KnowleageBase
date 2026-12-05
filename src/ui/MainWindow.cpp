@@ -177,6 +177,10 @@ void MainWindow::createActions()
     m_closeKbAction = new QAction(tr("关闭知识库"), this);
     connect(m_closeKbAction, &QAction::triggered, this, &MainWindow::closeKnowledgeBase);
 
+    m_openNoteAction = new QAction(tr("打开笔记..."), this);
+    m_openNoteAction->setShortcut(QStringLiteral("Ctrl+O"));
+    connect(m_openNoteAction, &QAction::triggered, this, &MainWindow::openNoteFromDialog);
+
     m_newNoteAction = new QAction(tr("新建笔记"), this);
     m_newNoteAction->setShortcut(QStringLiteral("Ctrl+N"));
     connect(m_newNoteAction, &QAction::triggered,
@@ -363,6 +367,7 @@ void MainWindow::createMenus()
     m_fileMenu->addAction(m_openKbAction);
     m_fileMenu->addAction(m_closeKbAction);
     m_fileMenu->addSeparator();
+    m_fileMenu->addAction(m_openNoteAction);
     m_fileMenu->addAction(m_newNoteAction);
     m_fileMenu->addAction(m_newFolderAction);
     m_fileMenu->addSeparator();
@@ -509,6 +514,7 @@ void MainWindow::retranslateUi()
 {
     m_openKbAction->setText(tr("打开知识库..."));
     m_closeKbAction->setText(tr("关闭知识库"));
+    m_openNoteAction->setText(tr("打开笔记..."));
     m_newNoteAction->setText(tr("新建笔记"));
     m_newFolderAction->setText(tr("新建文件夹"));
     m_saveAction->setText(tr("保存"));
@@ -609,9 +615,47 @@ void MainWindow::openNote(const QString &filePath)
     if (!MarkdownUtils::isMarkdownFile(filePath)) return;
     if (!m_kb->isInsideRoot(filePath)) return;
 
+    createTabForFile(filePath);
+}
+
+void MainWindow::openNoteFromDialog()
+{
+    QString startDirectory;
+    if (EditorTab *tab = currentTab()) {
+        if (!tab->filePath().isEmpty()) {
+            startDirectory = QFileInfo(tab->filePath()).absolutePath();
+        }
+    }
+    if (startDirectory.isEmpty() && m_kb->isOpen()) {
+        startDirectory = m_kb->rootPath();
+    }
+
+    const QStringList files = QFileDialog::getOpenFileNames(
+        this, tr("打开笔记"), startDirectory,
+        tr("Markdown 文件 (*.md *.markdown *.mdown *.mkd);;所有文件 (*)"));
+    for (const QString &file : files) openNoteFile(file);
+}
+
+void MainWindow::openNoteFile(const QString &filePath)
+{
+    const QFileInfo info(filePath);
+    if (!info.exists() || !info.isFile()) return;
+
+    if (!MarkdownUtils::isMarkdownFile(filePath)) {
+        QMessageBox::information(this, tr("打开笔记"),
+                                 tr("只能打开 Markdown 文件：%1")
+                                     .arg(QDir::toNativeSeparators(filePath)));
+        return;
+    }
+
+    createTabForFile(filePath);
+}
+
+EditorTab *MainWindow::createTabForFile(const QString &filePath)
+{
     if (EditorTab *existing = findTabByPath(filePath)) {
         m_tabs->setCurrentWidget(existing);
-        return;
+        return existing;
     }
 
     auto *tab = new EditorTab(m_kb, m_tabs);
@@ -619,7 +663,7 @@ void MainWindow::openNote(const QString &filePath)
     if (!tab->openFile(filePath, &errorMessage)) {
         QMessageBox::warning(this, tr("打开笔记"), errorMessage);
         delete tab;
-        return;
+        return nullptr;
     }
 
     refreshTabAppearance(tab);
@@ -641,6 +685,7 @@ void MainWindow::openNote(const QString &filePath)
     m_tabs->setCurrentWidget(tab);
     updateTabTitle(tab);
     updateActions();
+    return tab;
 }
 
 void MainWindow::saveCurrentTab()
@@ -906,7 +951,7 @@ void MainWindow::updateStatusBar()
     }
 
     QString displayPath = tab->filePath();
-    if (m_kb->isOpen()) {
+    if (m_kb->isOpen() && m_kb->isInsideRoot(displayPath)) {
         displayPath = QDir(m_kb->rootPath()).relativeFilePath(displayPath);
     }
     m_pathLabel->setText(QDir::toNativeSeparators(displayPath));
@@ -1093,21 +1138,19 @@ void MainWindow::applyEditorFontSize(int size)
 void MainWindow::restoreSession()
 {
     const QString lastRoot = m_settings->lastRootPath();
-    if (lastRoot.isEmpty()) return;
-
-    QString errorMessage;
-    if (!m_kb->open(lastRoot, &errorMessage)) {
-        m_settings->setLastRootPath(QString());
-        return;
+    if (!lastRoot.isEmpty()) {
+        QString errorMessage;
+        if (!m_kb->open(lastRoot, &errorMessage)) {
+            m_settings->setLastRootPath(QString());
+        }
     }
 
+    // 恢复标签页：知识库内的笔记与通过“打开笔记”打开的外部文件都恢复
     const QStringList paths = m_settings->sessionTabs();
     for (const QString &path : paths) {
         const QFileInfo info(path);
         if (!info.exists() || !info.isFile()) continue;
-        if (!MarkdownUtils::isMarkdownFile(path)) continue;
-        if (!m_kb->isInsideRoot(path)) continue;
-        openNote(path);
+        createTabForFile(path);
     }
 
     const int currentIndex = m_settings->sessionCurrentTab();

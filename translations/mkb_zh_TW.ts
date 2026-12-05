@@ -164,6 +164,18 @@
         <translation>開啟筆記</translation>
     </message>
     <message>
+        <source>打开笔记...</source>
+        <translation>開啟筆記...</translation>
+    </message>
+    <message>
+        <source>Markdown 文件 (*.md *.markdown *.mdown *.mkd);;所有文件 (*)</source>
+        <translation>Markdown 檔案 (*.md *.markdown *.mdown *.mkd);;所有檔案 (*)</translation>
+    </message>
+    <message>
+        <source>只能打开 Markdown 文件：%1</source>
+        <translation>只能開啟 Markdown 檔案：%1</translation>
+    </message>
+    <message>
         <source>确定将“%1”移入回收站？</source>
         <translation>確定將「%1」移至資源回收筒？</translation>
     </message>

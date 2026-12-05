@@ -95,6 +95,7 @@ MainWindow (QMainWindow)
 | QAction | 快捷键 | 行为 |
 | --- | --- | --- |
 | 打开知识库 | `Ctrl+Shift+O` | 选择目录并打开 |
+| 打开笔记... | `Ctrl+O` | 文件对话框多选 Markdown；可选择知识库内的文件或任意外部文件，外部文件同样支持编辑、预览、导出 |
 | 关闭知识库 | 无 | 保存提示后关闭当前知识库 |
 | 新建笔记 | `Ctrl+N` | 委托 `FileTreeDock::createNoteInteractive()` |
 | 新建文件夹 | `Ctrl+Shift+N` | 委托 `FileTreeDock::createFolderInteractive()` |
@@ -134,10 +135,17 @@ MainWindow (QMainWindow)
 ### 3.4 打开笔记流程
 
 ```text
-openNote(path)
+openNote(path)                      // 知识库树 / 预览内部链接
   -> 校验知识库已打开
   -> 校验文件存在、是文件、是 Markdown
   -> 校验路径位于知识库根目录内
+  -> createTabForFile(path)
+
+openNoteFile(path)                  // 文件对话框 / 会话恢复
+  -> 校验文件存在、是 Markdown
+  -> createTabForFile(path)         // 不限制在知识库根目录内
+
+createTabForFile(path)
   -> 查找已打开标签页（规范化路径比较）
       -> 已存在：激活对应标签页
       -> 不存在：创建 EditorTab 并加载

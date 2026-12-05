@@ -164,6 +164,18 @@
         <translation>Open Note</translation>
     </message>
     <message>
+        <source>打开笔记...</source>
+        <translation>Open Note...</translation>
+    </message>
+    <message>
+        <source>Markdown 文件 (*.md *.markdown *.mdown *.mkd);;所有文件 (*)</source>
+        <translation>Markdown Files (*.md *.markdown *.mdown *.mkd);;All Files (*)</translation>
+    </message>
+    <message>
+        <source>只能打开 Markdown 文件：%1</source>
+        <translation>Only Markdown files can be opened: %1</translation>
+    </message>
+    <message>
         <source>确定将“%1”移入回收站？</source>
         <translation>Move “%1” to the trash?</translation>
     </message>
